@@ -3,9 +3,9 @@ using UnityEngine.SceneManagement;
 
 public class DeathScreenManager : MonoBehaviour
 {
-    [Header("Ссылки на панели")]
-    public GameObject deathScreenPanel; // Экран смерти
-    public GameObject pausePanel;       // Панель паузы
+    [Header("РЎСЃС‹Р»РєРё РЅР° РїР°РЅРµР»Рё")]
+    public GameObject deathScreenPanel; // Р­РєСЂР°РЅ СЃРјРµСЂС‚Рё
+    public GameObject pausePanel;       // РџР°РЅРµР»СЊ РїР°СѓР·С‹
 
     private bool _isPaused = false;
 
@@ -17,13 +17,13 @@ public class DeathScreenManager : MonoBehaviour
 
     void Update()
     {
-        // Если панель смерти включена, не обрабатываем ESC
+        // Р•СЃР»Рё РїР°РЅРµР»СЊ СЃРјРµСЂС‚Рё РІРєР»СЋС‡РµРЅР°, РЅРµ РѕР±СЂР°Р±Р°С‚С‹РІР°РµРј ESC
         if (deathScreenPanel != null && deathScreenPanel.activeSelf)
         {
-            return; // Выходим из метода, Esc не работает
+            return; // Р’С‹С…РѕРґРёРј РёР· РјРµС‚РѕРґР°, Esc РЅРµ СЂР°Р±РѕС‚Р°РµС‚
         }
 
-        // Обработка Esc
+        // РћР±СЂР°Р±РѕС‚РєР° Esc
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (_isPaused) ResumeGame();
@@ -57,7 +57,7 @@ public class DeathScreenManager : MonoBehaviour
         SceneManager.LoadScene("MainMenu");
     }
 
-    // вызывать смерть через менеджер
+    // РІС‹Р·С‹РІР°С‚СЊ СЃРјРµСЂС‚СЊ С‡РµСЂРµР· РјРµРЅРµРґР¶РµСЂ
     public void ShowDeathScreen()
     {
         if (pausePanel != null) pausePanel.SetActive(false);

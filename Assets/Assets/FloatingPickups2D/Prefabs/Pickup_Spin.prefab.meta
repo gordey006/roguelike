@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 589f41912475d2546b970f6cf37912ad
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Prefabs/Pickup_Spin.prefab
+  uploadId: 841724

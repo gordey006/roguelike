@@ -1,17 +1,20 @@
 using UnityEngine;
-using UnityEngine.UI; // Важно для работы с UI
+using UnityEngine.UI; 
 
 public class PlayerStats : MonoBehaviour
 {
-    [Header("Опыт и Уровни")]
+    [Header("РћРїС‹С‚ Рё РЈСЂРѕРІРЅРё")]
     public int currentLevel = 1;
     public float currentExp = 0;
     public float expToNextLevel = 50;
 
-    [Header("UI Ссылки")]
-    public Image expBarFill; // Перетащи сюда зеленый Image
+    [Header("Р Р°РґРёСѓСЃ РїРѕРґР±РѕСЂР° РѕРїС‹С‚Р°")]
+    public float pickupRadius = 1f;
 
-    [Header("Меню улучшений")]
+    [Header("UI РЎСЃС‹Р»РєРё")]
+    public Image expBarFill;
+
+    [Header("РњРµРЅСЋ СѓР»СѓС‡С€РµРЅРёР№")]
     public UpgradeManager upgradeManager;
 
     void Start()
@@ -23,7 +26,7 @@ public class PlayerStats : MonoBehaviour
     {
         currentExp += amount;
 
-        // Проверка на повышение уровня
+        // РџСЂРѕРІРµСЂРєР° РЅР° РїРѕРІС‹С€РµРЅРёРµ СѓСЂРѕРІРЅСЏ
         if (currentExp >= expToNextLevel)
         {
             LevelUp();
@@ -35,12 +38,12 @@ public class PlayerStats : MonoBehaviour
     void LevelUp()
     {
         currentLevel++;
-        currentExp -= expToNextLevel; // Забираем опыт, который потратили на уровень
-        expToNextLevel *= 1.2f; // Каждый следующий уровень требует больше опыта
+        currentExp -= expToNextLevel; // Р—Р°Р±РёСЂР°РµРј РѕРїС‹С‚, РєРѕС‚РѕСЂС‹Р№ РїРѕС‚СЂР°С‚РёР»Рё РЅР° СѓСЂРѕРІРµРЅСЊ
+        expToNextLevel *= 1.2f; // РљР°Р¶РґС‹Р№ СЃР»РµРґСѓСЋС‰РёР№ СѓСЂРѕРІРµРЅСЊ С‚СЂРµР±СѓРµС‚ Р±РѕР»СЊС€Рµ РѕРїС‹С‚Р°
 
-        Debug.Log("Уровень повышен! Теперь уровень: " + currentLevel);
+        Debug.Log("РЈСЂРѕРІРµРЅСЊ РїРѕРІС‹С€РµРЅ. РўРµРїРµСЂСЊ СѓСЂРѕРІРµРЅСЊ: " + currentLevel);
         
-        // Вызываем меню улучшений
+        // Р’С‹Р·С‹РІР°РµРј РјРµРЅСЋ СѓР»СѓС‡С€РµРЅРёР№
         if (upgradeManager != null)
         {
             upgradeManager.OpenMenu();
@@ -51,9 +54,17 @@ public class PlayerStats : MonoBehaviour
     {
         if (expBarFill != null)
         {
-            // Считаем процент от 0 до 1
+            // РЎС‡РёС‚Р°РµРј РїСЂРѕС†РµРЅС‚ РѕС‚ 0 РґРѕ 1
             float percent = currentExp / expToNextLevel;
             expBarFill.fillAmount = Mathf.Clamp01(percent);
         }
+    }
+
+    // РЈРІРµР»РёС‡РµРЅРёРµ СЂР°РґРёСѓСЃР° РїРѕРґР±РѕСЂР° РѕРїС‹С‚Р°
+    public void UpgradePickupRadius(float amount)
+    {
+        pickupRadius += amount;
+
+        Debug.Log("Р Р°РґРёСѓСЃ РїРѕРґР±РѕСЂР° СѓРІРµР»РёС‡РµРЅ! РўРµРїРµСЂСЊ: " + pickupRadius);
     }
 }   

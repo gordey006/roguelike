@@ -350,11 +350,13 @@ MonoBehaviour:
   baseHealth: 2
   baseDamage: 2
   baseSpeed: 2
-  healthGrowthPerMinute: 3
+  healthGrowthPerMinute: 6
   damageGrowthPerMinute: 5
   speedGrowthPerMinute: 0.2
   maxSpeedCap: 4
   expOrbPrefab: {fileID: 2915206381127634913, guid: e87acef4e3f545148a0de196b0da0d64, type: 3}
+  heartPrefab: {fileID: 2238264569507553079, guid: bc0af6102c78b0f49865ddf1be3ba033, type: 3}
+  heartDropChance: 0.05
   deathSound: {fileID: 8300000, guid: ee725a8eac264304c9bd6b81e17d530d, type: 3}
 --- !u!95 &6469341163660935301
 Animator:

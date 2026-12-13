@@ -11,7 +11,7 @@ public class UISoundManager : MonoBehaviour
 
     void Awake()
     {
-        //если объект уже есть, удаляем только скрипт, чтобы не убить кнопку
+        //РµСЃР»Рё РѕР±СЉРµРєС‚ СѓР¶Рµ РµСЃС‚СЊ, СѓРґР°Р»СЏРµРј С‚РѕР»СЊРєРѕ СЃРєСЂРёРїС‚, С‡С‚РѕР±С‹ РЅРµ СѓР±РёС‚СЊ РєРЅРѕРїРєСѓ
         if (Instance == null)
         {
             Instance = this;
@@ -23,48 +23,48 @@ public class UISoundManager : MonoBehaviour
             return;
         }
 
-        // Настраиваем AudioSource
+        // РќР°СЃС‚СЂР°РёРІР°РµРј AudioSource
         _audioSource = GetComponent<AudioSource>();
         if (_audioSource == null) _audioSource = gameObject.AddComponent<AudioSource>();
 
         _audioSource.playOnAwake = false;
         _audioSource.spatialBlend = 0f;
-        _audioSource.ignoreListenerPause = true; // звук работает даже при Time.timeScale = 0
+        _audioSource.ignoreListenerPause = true; // Р·РІСѓРє СЂР°Р±РѕС‚Р°РµС‚ РґР°Р¶Рµ РїСЂРё Time.timeScale = 0
 
-        // Подписываемся на событие загрузки сцен
+        // РџРѕРґРїРёСЃС‹РІР°РµРјСЃСЏ РЅР° СЃРѕР±С‹С‚РёРµ Р·Р°РіСЂСѓР·РєРё СЃС†РµРЅ
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     void OnDestroy()
     {
-        // Отписываемся, чтобы не было утечек
+        // РћС‚РїРёСЃС‹РІР°РµРјСЃСЏ, С‡С‚РѕР±С‹ РЅРµ Р±С‹Р»Рѕ СѓС‚РµС‡РµРє
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    // Вызывается каждый раз при загрузке новой сцены (и меню, и игры)
+    // Р’С‹Р·С‹РІР°РµС‚СЃСЏ РєР°Р¶РґС‹Р№ СЂР°Р· РїСЂРё Р·Р°РіСЂСѓР·РєРµ РЅРѕРІРѕР№ СЃС†РµРЅС‹ (Рё РјРµРЅСЋ, Рё РёРіСЂС‹)
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Ждем один кадр, чтобы кнопки успели создаться, и подписываем их
+        // Р–РґРµРј РѕРґРёРЅ РєР°РґСЂ, С‡С‚РѕР±С‹ РєРЅРѕРїРєРё СѓСЃРїРµР»Рё СЃРѕР·РґР°С‚СЊСЃСЏ, Рё РїРѕРґРїРёСЃС‹РІР°РµРј РёС…
         Invoke(nameof(SubscribeAllButtons), 0.1f);
     }
 
-    // Подписывает все кнопки на текущей сцене
+    // РџРѕРґРїРёСЃС‹РІР°РµС‚ РІСЃРµ РєРЅРѕРїРєРё РЅР° С‚РµРєСѓС‰РµР№ СЃС†РµРЅРµ
     void SubscribeAllButtons()
     {
-        Button[] allButtons = FindObjectsOfType<Button>(true); // true = искать и выключенные
+        Button[] allButtons = FindObjectsOfType<Button>(true); // true = РёСЃРєР°С‚СЊ Рё РІС‹РєР»СЋС‡РµРЅРЅС‹Рµ
         foreach (Button btn in allButtons)
         {
-            btn.onClick.RemoveListener(PlayClickSound); // Убираем старые подписки
-            btn.onClick.AddListener(PlayClickSound);    // Добавляем новую
+            btn.onClick.RemoveListener(PlayClickSound); // РЈР±РёСЂР°РµРј СЃС‚Р°СЂС‹Рµ РїРѕРґРїРёСЃРєРё
+            btn.onClick.AddListener(PlayClickSound);    // Р”РѕР±Р°РІР»СЏРµРј РЅРѕРІСѓСЋ
         }
     }
 
-    // Сам метод проигрывания звука
+    // РЎР°Рј РјРµС‚РѕРґ РїСЂРѕРёРіСЂС‹РІР°РЅРёСЏ Р·РІСѓРєР°
     public void PlayClickSound()
     {
         if (clickSound != null && _audioSource != null)
         {
-            // Останавливаем предыдущий звук, чтобы он не перебивал сам себя
+            // РћСЃС‚Р°РЅР°РІР»РёРІР°РµРј РїСЂРµРґС‹РґСѓС‰РёР№ Р·РІСѓРє, С‡С‚РѕР±С‹ РѕРЅ РЅРµ РїРµСЂРµР±РёРІР°Р» СЃР°Рј СЃРµР±СЏ
             _audioSource.Stop();
             _audioSource.PlayOneShot(clickSound);
         }

@@ -8,7 +8,7 @@ public class EnemyHealthBar : MonoBehaviour
 
     void Start()
     {
-        // Ищем скрипт EnemyStats на родительском объекте
+        // РС‰РµРј СЃРєСЂРёРїС‚ EnemyStats РЅР° СЂРѕРґРёС‚РµР»СЊСЃРєРѕРј РѕР±СЉРµРєС‚Рµ
         _stats = GetComponentInParent<EnemyStats>();
     }
 
@@ -16,11 +16,11 @@ public class EnemyHealthBar : MonoBehaviour
     {
         if (_stats == null || fillImage == null) return;
 
-        // Считаем процент здоровья (от 0 до 1)
+        // РЎС‡РёС‚Р°РµРј РїСЂРѕС†РµРЅС‚ Р·РґРѕСЂРѕРІСЊСЏ (РѕС‚ 0 РґРѕ 1)
         float percent = _stats.CurrentHealth / _stats.MaxHealth;
         fillImage.fillAmount = Mathf.Clamp01(percent);
 
-        // Поворачиваем бар лицом к камере
+        // РџРѕРІРѕСЂР°С‡РёРІР°РµРј Р±Р°СЂ Р»РёС†РѕРј Рє РєР°РјРµСЂРµ
         transform.rotation = Camera.main.transform.rotation;
     }
 }

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: dbed1589cc6801648a27ad970d28b939
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Prefabs/Pickup_SwayGentle.prefab
+  uploadId: 841724

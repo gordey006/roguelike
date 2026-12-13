@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyAI : MonoBehaviour
 {
-    [HideInInspector] public float moveSpeed; // Сюда EnemyStats будет записывать скорость
+    [HideInInspector] public float moveSpeed; // РЎСЋРґР° EnemyStats Р±СѓРґРµС‚ Р·Р°РїРёСЃС‹РІР°С‚СЊ СЃРєРѕСЂРѕСЃС‚СЊ
 
     private Transform _player;
     private Rigidbody2D _rb;

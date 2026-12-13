@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 64ee76052d52dd14ab89277299204350
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Scripts/FloatingPickup2D.cs
+  uploadId: 841724

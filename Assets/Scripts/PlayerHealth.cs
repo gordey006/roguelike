@@ -5,12 +5,18 @@ public class PlayerHealth : MonoBehaviour
 {
     [Header("UI Смерти")]
     public GameObject deathScreen;
+
     [Header("Здоровье")]
     public int maxHealth = 100;
     public int currentHealth;
 
+    [Header("Регенерация")]
+    public float regenerationPerSecond = 0f;
+
+    private float _regenerationAccumulator = 0f;
+
     [Header("Неуязвимость")]
-    public float invincibilityDuration = 0.5f; // Полсекунды после удара нельзя получить урон
+    public float invincibilityDuration = 0.5f;
     private float _nextDamageTime = 0f;
 
     [Header("Ссылки")]
@@ -24,26 +30,29 @@ public class PlayerHealth : MonoBehaviour
     void Start()
     {
         _audioSource = GetComponent<AudioSource>();
-        if (_audioSource == null) _audioSource = gameObject.AddComponent<AudioSource>();
+
+        if (_audioSource == null)
+            _audioSource = gameObject.AddComponent<AudioSource>();
 
         currentHealth = maxHealth;
         animator = GetComponent<Animator>();
     }
 
-    // Вызывается из врага.
     public void TakeDamage(int damage)
     {
         if (isDead) return;
 
-        // Проверка на неуязвимость (если недавно получали урон, пропускаем)
         if (Time.time < _nextDamageTime) return;
 
         currentHealth -= damage;
+
         if (hurtSound != null && _audioSource != null)
             _audioSource.PlayOneShot(hurtSound);
-        _nextDamageTime = Time.time + invincibilityDuration; // Включаем неуязвимость
 
-        Debug.Log("Игрок получил урон: " + damage + ". Осталось ХП: " + currentHealth);
+        _nextDamageTime = Time.time + invincibilityDuration;
+
+        Debug.Log("Игрок получил урон: " + damage +
+                  ". Осталось ХП: " + currentHealth);
 
         if (currentHealth <= 0)
         {
@@ -56,39 +65,97 @@ public class PlayerHealth : MonoBehaviour
     {
         isDead = true;
 
-        // 1. Запускаем анимацию смерти
-        if (animator != null) animator.SetTrigger("Die");
+        if (animator != null)
+            animator.SetTrigger("Die");
 
-        // 2. Отключаем скрипт движения, чтобы он не перебивал анимацию
         Player movement = GetComponent<Player>();
-        if (movement != null) movement.enabled = false;
 
-        // 3. Отключаем стрельбу
+        if (movement != null)
+            movement.enabled = false;
+
         AutoShooter shooter = GetComponent<AutoShooter>();
-        if (shooter != null) shooter.enabled = false;
 
-        // 4. Отключаем физику и коллайдер
+        if (shooter != null)
+            shooter.enabled = false;
+
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
+
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
-            rb.simulated = false;       // Это безопасно отключает физику, не ломая аниматор
+            rb.simulated = false;
         }
 
         Collider2D col = GetComponent<Collider2D>();
-        if (col != null) col.enabled = false;
+
+        if (col != null)
+            col.enabled = false;
 
         if (deathScreen != null)
         {
-            deathScreen.SetActive(true); // Включаем экран
-            Time.timeScale = 0f;         // Останавливаем игру
+            deathScreen.SetActive(true);
+            Time.timeScale = 0f;
         }
     }
-    // Метод для увеличения максимального здоровья
+
+    // Увеличение максимального здоровья
     public void UpgradeMaxHealth(int amount)
     {
         maxHealth += amount;
-        currentHealth += amount; // Заодно лечим игрока на эту сумму
-        Debug.Log("Макс. ХП увеличено! Теперь: " + maxHealth);
+        currentHealth += amount;
+
+        Debug.Log("Макс. ХП увеличено. Теперь: " + maxHealth);
+    }
+
+    // Восстановление здоровья
+    public void Heal(int amount)
+    {
+        if (isDead) return;
+
+        currentHealth += amount;
+
+        currentHealth = Mathf.Min(currentHealth, maxHealth);
+
+        Debug.Log("Игрок восстановил " + amount +
+                  " HP. Текущее здоровье: " + currentHealth);
+    }
+
+    void Update()
+    {
+        if (isDead) return;
+
+        if (regenerationPerSecond <= 0f) return;
+
+        if (currentHealth >= maxHealth)
+        {
+            _regenerationAccumulator = 0f;
+            return;
+        }
+
+        // Накапливаем восстановление здоровья
+        _regenerationAccumulator += regenerationPerSecond * Time.deltaTime;
+
+        int healAmount = Mathf.FloorToInt(_regenerationAccumulator);
+
+        if (healAmount > 0)
+        {
+            currentHealth = Mathf.Min(
+                currentHealth + healAmount,
+                maxHealth
+            );
+
+            _regenerationAccumulator -= healAmount;
+        }
+    }
+
+    // Улучшение регенерации
+    public void UpgradeRegeneration(float amount)
+    {
+        regenerationPerSecond += amount;
+
+        Debug.Log(
+            "Регенерация увеличена! Теперь: " +
+            regenerationPerSecond + " HP/сек."
+        );
     }
 }

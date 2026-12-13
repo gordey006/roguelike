@@ -2,35 +2,35 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
-    [Header("Ссылки")]
+    [Header("РЎСЃС‹Р»РєРё")]
     public Transform playerTransform;
     public GameObject enemyPrefab;
 
-    [Header("Настройки спавна")]
-    [Tooltip("Как часто спавнить врага (в секундах)")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё СЃРїР°РІРЅР°")]
+    [Tooltip("РљР°Рє С‡Р°СЃС‚Рѕ СЃРїР°РІРЅРёС‚СЊ РІСЂР°РіР° (РІ СЃРµРєСѓРЅРґР°С…)")]
     public float spawnInterval = 2f;
 
-    [Tooltip("Радиус спавна вокруг игрока (в юнитах)")]
+    [Tooltip("Р Р°РґРёСѓСЃ СЃРїР°РІРЅР° РІРѕРєСЂСѓРі РёРіСЂРѕРєР° (РІ СЋРЅРёС‚Р°С…)")]
     public float spawnRadius = 8f;
 
-    [Tooltip("Начальная задержка перед первым спавном")]
+    [Tooltip("РќР°С‡Р°Р»СЊРЅР°СЏ Р·Р°РґРµСЂР¶РєР° РїРµСЂРµРґ РїРµСЂРІС‹Рј СЃРїР°РІРЅРѕРј")]
     public float startDelay = 1f;
 
     private float _nextSpawnTime;
 
     void Start()
     {
-        // Первый спавн произойдет через startDelay секунд
+        // РџРµСЂРІС‹Р№ СЃРїР°РІРЅ РїСЂРѕРёР·РѕР№РґРµС‚ С‡РµСЂРµР· startDelay СЃРµРєСѓРЅРґ
         _nextSpawnTime = Time.time + startDelay;
     }
 
     void Update()
     {
-        // Если наступило время спавна
+        // Р•СЃР»Рё РЅР°СЃС‚СѓРїРёР»Рѕ РІСЂРµРјСЏ СЃРїР°РІРЅР°
         if (Time.time >= _nextSpawnTime)
         {
             SpawnEnemy();
-            // Ставим следующее время спавна
+            // РЎС‚Р°РІРёРј СЃР»РµРґСѓСЋС‰РµРµ РІСЂРµРјСЏ СЃРїР°РІРЅР°
             _nextSpawnTime = Time.time + spawnInterval;
         }
     }
@@ -39,12 +39,12 @@ public class EnemySpawner : MonoBehaviour
     {
         if (playerTransform == null || enemyPrefab == null) return;
 
-        // Выбираем случайный угол по кругу
+        // Р’С‹Р±РёСЂР°РµРј СЃР»СѓС‡Р°Р№РЅС‹Р№ СѓРіРѕР» РїРѕ РєСЂСѓРіСѓ
         float angle = Random.Range(0f, 360f);
-        // Переводим угол в радианы
+        // РџРµСЂРµРІРѕРґРёРј СѓРіРѕР» РІ СЂР°РґРёР°РЅС‹
         float rad = angle * Mathf.Deg2Rad;
 
-        // Вычисляем позицию на окружности вокруг игрока
+        // Р’С‹С‡РёСЃР»СЏРµРј РїРѕР·РёС†РёСЋ РЅР° РѕРєСЂСѓР¶РЅРѕСЃС‚Рё РІРѕРєСЂСѓРі РёРіСЂРѕРєР°
         Vector3 spawnPos = new Vector3(
             playerTransform.position.x + Mathf.Cos(rad) * spawnRadius,
             playerTransform.position.y + Mathf.Sin(rad) * spawnRadius,
@@ -54,7 +54,7 @@ public class EnemySpawner : MonoBehaviour
         Instantiate(enemyPrefab, spawnPos, Quaternion.identity);
     }
 
-    // Рисует круг радиуса спавна в редакторе, чтобы ты видел, где они появляются
+    // Р РёСЃСѓРµС‚ РєСЂСѓРі СЂР°РґРёСѓСЃР° СЃРїР°РІРЅР° РІ СЂРµРґР°РєС‚РѕСЂРµ, С‡С‚РѕР±С‹ С‚С‹ РІРёРґРµР», РіРґРµ РѕРЅРё РїРѕСЏРІР»СЏСЋС‚СЃСЏ
     private void OnDrawGizmosSelected()
     {
         if (playerTransform != null)

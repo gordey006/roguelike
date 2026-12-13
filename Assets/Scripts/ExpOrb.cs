@@ -5,17 +5,23 @@ public class ExpOrb : MonoBehaviour
     public int expValue = 10;
     public float moveSpeed = 5f;
     
-    [Header("Звук")]
+    [Header("Р—РІСѓРє")]
     public AudioClip pickupSound;
     public float soundVolume = 0.5f;
 
     private Transform _player;
+    private PlayerStats _playerStats;
     private bool _isCollected = false;
 
     void Start()
     {
         GameObject p = GameObject.FindGameObjectWithTag("Player");
-        if (p != null) _player = p.transform;
+
+        if (p != null)
+        {
+            _player = p.transform;
+            _playerStats = p.GetComponent<PlayerStats>();
+        }
     }
 
     void Update()
@@ -24,9 +30,19 @@ public class ExpOrb : MonoBehaviour
 
         float distance = Vector2.Distance(transform.position, _player.position);
         
-        if (distance < 1f) 
+        // РџРѕР»СѓС‡Р°РµРј С‚РµРєСѓС‰РёР№ СЂР°РґРёСѓСЃ РїРѕРґР±РѕСЂР°
+        float radius = _playerStats != null
+            ? _playerStats.pickupRadius
+            : 1f;
+
+        // Р•СЃР»Рё РёРіСЂРѕРє РЅР°С…РѕРґРёС‚СЃСЏ РІ СЂР°РґРёСѓСЃРµ, СЃС„РµСЂР° РЅР°С‡РёРЅР°РµС‚ Р»РµС‚РµС‚СЊ Рє РЅРµРјСѓ
+        if (distance < radius)
         {
-            transform.position = Vector2.MoveTowards(transform.position, _player.position, moveSpeed * Time.deltaTime);
+            transform.position = Vector2.MoveTowards(
+                transform.position,
+                _player.position,
+                moveSpeed * Time.deltaTime
+            );
         }
     }
 
@@ -43,20 +59,20 @@ public class ExpOrb : MonoBehaviour
         if (_isCollected) return;
         _isCollected = true;
 
-        // 1. Начисляем опыт
+        // 1. РќР°С‡РёСЃР»СЏРµРј РѕРїС‹С‚
         PlayerStats stats = FindObjectOfType<PlayerStats>();
         if (stats != null)
         {
             stats.AddExperience(expValue);
         }
 
-        // 2. Играем звук подбора (через PlayClipAtPoint, чтобы звук не оборвался при удалении сферы)
+        // 2. РРіСЂР°РµРј Р·РІСѓРє РїРѕРґР±РѕСЂР° (С‡РµСЂРµР· PlayClipAtPoint, С‡С‚РѕР±С‹ Р·РІСѓРє РЅРµ РѕР±РѕСЂРІР°Р»СЃСЏ РїСЂРё СѓРґР°Р»РµРЅРёРё СЃС„РµСЂС‹)
         if (pickupSound != null)
         {
             AudioSource.PlayClipAtPoint(pickupSound, transform.position, soundVolume);
         }
 
-        // 3. Удаляем сферу
+        // 3. РЈРґР°Р»СЏРµРј СЃС„РµСЂСѓ
         Destroy(gameObject);
     }
 }

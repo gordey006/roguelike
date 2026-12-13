@@ -5,13 +5,13 @@ public class MainMenu : MonoBehaviour
 {
     public void PlayGame()
     {
-        // Загружаем сцену с игрой. 
+        // Р—Р°РіСЂСѓР¶Р°РµРј СЃС†РµРЅСѓ СЃ РёРіСЂРѕР№. 
         SceneManager.LoadScene("Game");
     }
 
     public void QuitGame()
     {
-        Debug.Log("Выход из игры");
+        Debug.Log("Р’С‹С…РѕРґ РёР· РёРіСЂС‹");
         Application.Quit();
     }
 }

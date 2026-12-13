@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 825c264a61eb743408533f2643251cd3
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Prefabs/Pickup_FloatAndPulse.prefab
+  uploadId: 841724

@@ -1,0 +1,241 @@
+Floating Pickups 2D - Quickstart Guide
+====================================
+
+Version: 1.0
+Package Root: Assets/FloatingPickups2D/
+
+
+1. Overview
+-----------
+This micro toolkit adds a simple, drop-in "float/bob" presentation effect to 2D pickup sprites.
+It is designed for top-down 2D RPGs and similar games.
+
+You can use it two ways:
+A) Start from a provided prefab preset (recommended for fastest setup).
+B) Add the FloatingPickup2D script to any existing pickup object.
+
+The script only changes:
+- Local Y position (bobbing)
+- Local Z rotation (visual sway/spin around the Z axis)
+- Local scale (optional pulse)
+
+The script does NOT change Z position, so it will not push sprites forward/back in depth.
+
+
+2. Folder Structure
+-------------------
+Expected layout (your exact path may differ):
+Assets/FloatingPickups2D/
+  Art/
+  Prefabs/
+  Scripts/
+  Demo/
+  Documentation/
+
+
+3. Requirements
+---------------
+- Unity 2D project (top-down or side view).
+- SpriteRenderer-based pickups.
+- Optional: Animator for sprite frame animations (coin spinning, star flashing, etc.).
+
+
+4. Import and Spritesheet Setup (Recommended Settings)
+------------------------------------------------------
+If you are using the included spritesheet (or your own):
+
+1) Select the spritesheet texture in the Project window.
+2) In the Inspector, set:
+   - Texture Type: Sprite (2D and UI)
+   - Sprite Mode: Multiple
+   - Pixels Per Unit (PPU): 32 (recommended for 32x32 pixel art)
+   - Filter Mode: Point (no filter)
+   - Compression: None
+3) Click Sprite Editor, slice using:
+   - Grid by Cell Size
+   - Cell Size: 32 x 32
+4) Apply.
+
+These settings prevent blurry sprites and keep pixel art crisp.
+
+
+5. Option A: Use Prefab Presets (Fastest)
+-----------------------------------------
+This is the easiest way to get a good result quickly.
+
+1) Open: Assets/FloatingPickups2D/Prefabs/
+2) Drag one of the preset prefabs into your scene, for example:
+   - Pickup_Float_Gentle
+   - Pickup_Float_Energetic
+   - Pickup_Float_Special
+3) Select the prefab instance and assign your sprite:
+   - In the SpriteRenderer component, set the Sprite field to the pickup sprite you want.
+4) Duplicate the instance as needed and swap the sprite per instance.
+
+Notes:
+- Prefab presets are "behavior presets" (motion settings), not one prefab per sprite.
+- If your pickup uses an Animator for frame-based animation, keep the Animator component
+  and use the FloatingPickup2D motion on top.
+
+
+6. Option B: Add FloatingPickup2D to Any Existing Pickup
+--------------------------------------------------------
+Use this if you already have pickup prefabs/objects and just want the motion.
+
+1) Select your pickup GameObject (it should have a SpriteRenderer).
+2) Add Component -> FloatingPickups2D -> FloatingPickup2D
+3) Tune the settings (see Section 7).
+
+Recommended setup patterns:
+
+A) Static sprite pickup (no Animator)
+- Add FloatingPickup2D
+- Optionally enable Spin for gems/crystals (slow spin looks nice).
+
+B) Frame-animated pickup (Animator rotates coin or flashes star)
+- Keep your Animator
+- Add FloatingPickup2D
+- Usually keep Spin OFF (because the Animator already rotates via frames)
+- Consider enabling Scale Pulse for special pickups if desired.
+
+
+7. FloatingPickup2D Options Explained
+-------------------------------------
+
+Bobbing
+- Bob Amplitude:
+  How far the pickup moves up and down (world units).
+  Recommended range for 32x32 pixel pickups: 0.04 to 0.08
+  Larger values look more "floaty" but can feel silly if too high.
+
+- Bob Frequency:
+  How fast the pickup bobs (cycles per second).
+  Recommended range: 0.6 to 1.2
+  Lower = calm and slow, higher = energetic.
+
+- Randomize Phase:
+  When enabled, each pickup starts at a different point in its bob cycle.
+  This prevents multiple pickups from moving in sync and looks more natural.
+
+Rotation
+- Enable Sway:
+  Adds a gentle back-and-forth rotation (around the Z axis).
+  Use this sparingly. It is best for light objects like notes, charms, small loot.
+
+- Sway Angle:
+  Maximum sway angle in degrees.
+  Recommended range: 2 to 6 degrees
+
+- Sway Frequency:
+  Sway speed (cycles per second).
+  Recommended range: 0.5 to 1.0
+
+- Enable Spin:
+  Constant rotation around the Z axis (degrees per second).
+  Good for gems, crystals, magical items.
+  If you already have an Animator that rotates the sprite via frames, keep this OFF.
+
+- Spin Speed:
+  Spin rate in degrees per second.
+  Recommended range: 30 to 90
+
+Scale Pulse
+- Enable Scale Pulse:
+  Adds a subtle scale in/out "breathing" effect.
+  Great for rare pickups or special items.
+
+- Scale Amplitude:
+  How strong the pulse is. 0.03 = 3 percent scale change.
+  Recommended range: 0.02 to 0.05
+
+- Scale Frequency:
+  Pulse speed (cycles per second).
+  Recommended range: 0.6 to 1.2
+
+Runtime
+- Ignore Time Scale:
+  If enabled, the motion continues while Time.timeScale is 0 (pause menus).
+  If you want pickups to freeze during pause, leave this OFF.
+
+
+8. Recommended Preset Values (Starting Points)
+----------------------------------------------
+These are good defaults for 32x32 top-down pixel art.
+
+Gentle (common items)
+- Bob Amplitude: 0.05
+- Bob Frequency: 0.80
+- Sway: Off
+- Spin: Off
+- Scale Pulse: Off
+
+Energetic (coins, small valuables)
+- Bob Amplitude: 0.07
+- Bob Frequency: 1.05
+- Sway: On (Angle 3, Frequency 0.80)
+- Spin: Off (especially if Animator is used)
+- Scale Pulse: Off
+
+Special (rare items, stars, chest highlights)
+- Bob Amplitude: 0.06
+- Bob Frequency: 0.90
+- Sway: Off
+- Spin: Off (or slow spin for non-animated gems)
+- Scale Pulse: On (Amplitude 0.03, Frequency 0.90)
+
+
+9. FAQ and Troubleshooting
+--------------------------
+
+Q: My sprites look blurry.
+A: Select the sprite texture and set:
+   - Filter Mode: Point (no filter)
+   - Compression: None
+   Also confirm your Game view is not being scaled with filtering.
+   For pixel art projects, use a Pixel Perfect Camera if needed.
+
+Q: My pickup is too big or too small.
+A: Check Pixels Per Unit (PPU) on the sprite texture. For 32x32 art, 32 PPU is a common choice.
+   Also check the Transform scale on the pickup object (recommend 1,1,1 for most cases).
+
+Q: My pickups are all bobbing in sync and it looks weird.
+A: Enable Randomize Phase on FloatingPickup2D (it is recommended ON by default).
+
+Q: Does this script change the Z position?
+A: No. The script only changes local Y position for bobbing.
+   It rotates around the Z axis (visual rotation), but does not move along Z.
+
+Q: My coin already rotates using an Animator. Should I enable Spin?
+A: Usually no. If your Animator is doing frame-based rotation, keep Enable Spin OFF.
+   You can still use bobbing and (optionally) scale pulse.
+
+Q: My pickup has an initial rotation in the editor. Will the script overwrite it?
+A: No. The script preserves the base Z rotation and adds sway/spin on top of it.
+
+Q: The motion is too strong.
+A: Lower Bob Amplitude first (try 0.04 to 0.05).
+   Then lower Bob Frequency (try 0.7 to 0.8).
+   For pulse, lower Scale Amplitude (try 0.02).
+
+Q: The motion is too subtle.
+A: Increase Bob Amplitude slightly (try 0.07 to 0.09).
+   Increase Bob Frequency slightly (try 1.0 to 1.2).
+   For special items, enable Scale Pulse with small amplitude (0.03).
+
+Q: The pickup keeps moving while paused.
+A: Disable Ignore Time Scale. When OFF, motion uses Time.time and will pause with timeScale.
+
+Q: My pickup moves but my gameplay pickup logic stopped working.
+A: FloatingPickup2D only changes visuals. It should not affect colliders, triggers, or scripts.
+   If your pickup logic relies on Transform position comparisons, consider using world position of a
+   separate child object for visuals, or compare against a stored base position.
+
+Q: Can I use this on UI elements?
+A: This toolkit is intended for world-space SpriteRenderer pickups.
+   UI elements usually use RectTransform and a different animation approach.
+
+Q: Can I apply different settings per pickup?
+A: Yes. Each pickup can have its own FloatingPickup2D values.
+   You can also create your own prefab presets and reuse them across scenes.
+
+End of Quickstart.

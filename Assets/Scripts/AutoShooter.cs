@@ -10,7 +10,7 @@ public class AutoShooter : MonoBehaviour
     [Tooltip("Интервал между выстрелами в секундах")]
     public float fireRate = 0.5f;
 
-    [Tooltip("Скорость полета пули")]
+    [Tooltip("Скорость полёта пули")]
     public float bulletSpeed = 15f;
 
     [Tooltip("Урон пули")]
@@ -90,18 +90,18 @@ public class AutoShooter : MonoBehaviour
         // Вычисляем угол поворота для пули
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        // Создаем пулю
+        // Создаём пулю
         GameObject bullet = Instantiate(bulletPrefab, spawnPos, Quaternion.Euler(0, 0, angle));
         if (shootSound != null) _audioSource.PlayOneShot(shootSound);
 
-        // Задаем скорость пуле
+        // Задаём скорость пуле
         Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
         if (rb != null)
         {
             rb.linearVelocity = direction * bulletSpeed;
         }
 
-        //Передаем урон пуле
+        //Передаём урон пуле
         Bullet bulletScript = bullet.GetComponent<Bullet>();
         if (bulletScript != null) bulletScript.SetDamage(damage);
 
@@ -109,7 +109,7 @@ public class AutoShooter : MonoBehaviour
         Destroy(bullet, 3f);
     }
 
-    // Рисует круг радиуса поиска в редакторе, чтобы было видно
+    // Рисует круг радиуса поиска в редакторе, чтобы его было видно
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 991df7bc220c84f4ba023d796de320f5
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Documentaion/Quickstart_Guide.txt
+  uploadId: 841724

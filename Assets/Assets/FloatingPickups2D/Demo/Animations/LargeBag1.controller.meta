@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 96db232a4ed147448b28bb396db1b72b
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 9100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Demo/Animations/LargeBag1.controller
+  uploadId: 841724

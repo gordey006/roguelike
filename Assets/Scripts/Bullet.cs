@@ -20,10 +20,10 @@ public class Bullet : MonoBehaviour
         _damage = amount;
     }
 
-    // Пуля исчезает при столкновении
+    // РџСѓР»СЏ РёСЃС‡РµР·Р°РµС‚ РїСЂРё СЃС‚РѕР»РєРЅРѕРІРµРЅРёРё
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // Если попали во врага
+        // Р•СЃР»Рё РїРѕРїР°Р»Рё РІРѕ РІСЂР°РіР°
         if (collision.CompareTag("Enemy"))
         {
             EnemyStats enemy = collision.GetComponent<EnemyStats>();
@@ -35,7 +35,7 @@ public class Bullet : MonoBehaviour
         }
     }
 
-    // Удаляем пулю через 3 секунды, чтобы не засорять память
+    // РЈРґР°Р»СЏРµРј РїСѓР»СЋ С‡РµСЂРµР· 3 СЃРµРєСѓРЅРґС‹, С‡С‚РѕР±С‹ РЅРµ Р·Р°СЃРѕСЂСЏС‚СЊ РїР°РјСЏС‚СЊ
     void OnEnable()
     {
         Destroy(gameObject, 3f);

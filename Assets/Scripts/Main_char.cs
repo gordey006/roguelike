@@ -35,7 +35,7 @@ public class Player : MonoBehaviour
 
     void Animation()
     {
-        // ���� ����� ����, ������ �� ������
+        // Если игрок умер, ничего не делаем
         if (!enabled) return;
 
         if (_rigidbody2D.linearVelocity == Vector2.zero)
@@ -46,5 +46,13 @@ public class Player : MonoBehaviour
         {
             _animator.SetBool("Run", true);
         }
+    }
+
+    // Улучшение скорости передвижения
+    public void UpgradeSpeed(float amount)
+    {
+        speed += amount;
+
+        Debug.Log("Скорость увеличена! Теперь: " + speed);
     }
 }

@@ -3,41 +3,46 @@ using System.Collections.Generic;
 
 public class TerrainChunkManager : MonoBehaviour
 {
-    // Событие: передает координаты тайла, который только что появился
+    // РЎРѕР±С‹С‚РёСЏ Р·Р°РіСЂСѓР·РєРё Рё РІС‹РіСЂСѓР·РєРё С‚Р°Р№Р»РѕРІ
     public static event System.Action<Vector2Int> OnTileLoaded;
-    [Header("Ссылки")]
-    [Tooltip("Трансформ игрока (персонажа)")]
+    public static event System.Action<Vector2Int> OnTileUnloaded;
+
+    [Header("РЎСЃС‹Р»РєРё")]
+    [Tooltip("РўСЂР°РЅСЃС„РѕСЂРј РёРіСЂРѕРєР° (РїРµСЂСЃРѕРЅР°Р¶Р°)")]
     public Transform player;
 
-    [Tooltip("Префаб тайла. Должен содержать SpriteRenderer")]
+    [Tooltip("РџСЂРµС„Р°Р± С‚Р°Р№Р»Р°. Р”РѕР»Р¶РµРЅ СЃРѕРґРµСЂР¶Р°С‚СЊ SpriteRenderer")]
     public GameObject tilePrefab;
 
-    [Header("Настройки ландшафта")]
-    [Tooltip("Доступные спрайты ландшафта. Могут повторяться.")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё Р»Р°РЅРґС€Р°С„С‚Р°")]
+    [Tooltip("Р”РѕСЃС‚СѓРїРЅС‹Рµ СЃРїСЂР°Р№С‚С‹ Р»Р°РЅРґС€Р°С„С‚Р°. РњРѕРіСѓС‚ РїРѕРІС‚РѕСЂСЏС‚СЊСЃСЏ.")]
     public Sprite[] availableSprites;
 
-    [Tooltip("Радиус видимости в тайлах. 4 = сетка 9x9 вокруг игрока")]
+    [Tooltip("Р Р°РґРёСѓСЃ РІРёРґРёРјРѕСЃС‚Рё РІ С‚Р°Р№Р»Р°С…. 4 = СЃРµС‚РєР° 9x9 РІРѕРєСЂСѓРі РёРіСЂРѕРєР°")]
     public int viewRadius = 4;
 
-    [Tooltip("Размер одного тайла в юнитах")]
+    [Tooltip("Р Р°Р·РјРµСЂ РѕРґРЅРѕРіРѕ С‚Р°Р№Р»Р° РІ СЋРЅРёС‚Р°С…")]
     public float tileSize = 1f;
 
-    [Tooltip("Размер пула. Должен быть >= (viewRadius*2+1)^2. С запасом лучше.")]
+    [Tooltip("Р Р°Р·РјРµСЂ РїСѓР»Р°. Р”РѕР»Р¶РµРЅ Р±С‹С‚СЊ >= (viewRadius*2+1)^2. РЎ Р·Р°РїР°СЃРѕРј Р»СѓС‡С€Рµ.")]
     public int poolSize = 200;
 
-    [Header("Генерация (опционально)")]
-    [Tooltip("Использовать случайный выбор спрайта вместо сида шума")]
+    [Header("Р“РµРЅРµСЂР°С†РёСЏ (РѕРїС†РёРѕРЅР°Р»СЊРЅРѕ)")]
+    [Tooltip("РСЃРїРѕР»СЊР·РѕРІР°С‚СЊ СЃР»СѓС‡Р°Р№РЅС‹Р№ РІС‹Р±РѕСЂ СЃРїСЂР°Р№С‚Р° РІРјРµСЃС‚Рѕ СЃРёРґР° С€СѓРјР°")]
     public bool useRandomSprites = true;
 
-    [Tooltip("Seed для детерминированной генерации (если useRandomSprites = false)")]
+    [Tooltip("Seed РґР»СЏ РґРµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅРѕР№ РіРµРЅРµСЂР°С†РёРё")]
     public int worldSeed = 12345;
 
-    [Tooltip("Масштаб шума (чем больше — тем мельче узоры)")]
+    [Tooltip("РњР°СЃС€С‚Р°Р± С€СѓРјР°")]
     public float noiseScale = 0.1f;
 
-    // Внутреннее состояние
+    // Р’РЅСѓС‚СЂРµРЅРЅРµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
     private List<GameObject> _pool = new List<GameObject>();
-    private Dictionary<Vector2Int, GameObject> _activeTiles = new Dictionary<Vector2Int, GameObject>();
+
+    private Dictionary<Vector2Int, GameObject> _activeTiles =
+        new Dictionary<Vector2Int, GameObject>();
+
     private Vector2Int _lastPlayerTile;
     private bool _initialized = false;
 
@@ -45,12 +50,12 @@ public class TerrainChunkManager : MonoBehaviour
     {
         if (player == null || tilePrefab == null)
         {
-            Debug.LogError("[TerrainChunkManager] Не задан player или tilePrefab!");
+            Debug.LogError("[TerrainChunkManager] РќРµ Р·Р°РґР°РЅ player РёР»Рё tilePrefab!");
             enabled = false;
             return;
         }
 
-        // Создаём пул заранее
+        // РЎРѕР·РґР°С‘Рј РїСѓР» Р·Р°СЂР°РЅРµРµ
         for (int i = 0; i < poolSize; i++)
         {
             GameObject obj = Instantiate(tilePrefab, transform);
@@ -59,7 +64,9 @@ public class TerrainChunkManager : MonoBehaviour
         }
 
         _lastPlayerTile = GetPlayerTile();
+
         RefreshTiles();
+
         _initialized = true;
     }
 
@@ -68,6 +75,7 @@ public class TerrainChunkManager : MonoBehaviour
         if (!_initialized) return;
 
         Vector2Int currentTile = GetPlayerTile();
+
         if (currentTile != _lastPlayerTile)
         {
             _lastPlayerTile = currentTile;
@@ -75,7 +83,7 @@ public class TerrainChunkManager : MonoBehaviour
         }
     }
 
-    //Возвращает тайл-координату игрока
+    // Р’РѕР·РІСЂР°С‰Р°РµС‚ С‚Р°Р№Р»-РєРѕРѕСЂРґРёРЅР°С‚Сѓ РёРіСЂРѕРєР°
     private Vector2Int GetPlayerTile()
     {
         return new Vector2Int(
@@ -84,11 +92,12 @@ public class TerrainChunkManager : MonoBehaviour
         );
     }
 
-    //Обновляет видимые тайлы: убирает далёкие, добавляет близкие
+    // РћР±РЅРѕРІР»СЏРµС‚ РІРёРґРёРјС‹Рµ С‚Р°Р№Р»С‹
     private void RefreshTiles()
     {
-        // 1. Убираем тайлы за пределами радиуса — обратно в пул
+        // 1. РЈР±РёСЂР°РµРј С‚Р°Р№Р»С‹ Р·Р° РїСЂРµРґРµР»Р°РјРё СЂР°РґРёСѓСЃР°
         List<Vector2Int> toRemove = new List<Vector2Int>();
+
         foreach (var kvp in _activeTiles)
         {
             if (Mathf.Abs(kvp.Key.x - _lastPlayerTile.x) > viewRadius ||
@@ -100,79 +109,92 @@ public class TerrainChunkManager : MonoBehaviour
 
         foreach (var key in toRemove)
         {
+            // РЎРѕРѕР±С‰Р°РµРј РіРµРЅРµСЂР°С‚РѕСЂСѓ РґРµРєРѕСЂР°С†РёР№ РѕР± СѓРґР°Р»РµРЅРёРё С‚Р°Р№Р»Р°
+            OnTileUnloaded?.Invoke(key);
+
             GameObject obj = _activeTiles[key];
+
             obj.SetActive(false);
             _pool.Add(obj);
+
             _activeTiles.Remove(key);
         }
 
-        // 2. Добавляем тайлы в радиусе видимости
+        // 2. Р”РѕР±Р°РІР»СЏРµРј РЅРѕРІС‹Рµ С‚Р°Р№Р»С‹
         for (int x = -viewRadius; x <= viewRadius; x++)
         {
             for (int y = -viewRadius; y <= viewRadius; y++)
             {
-                Vector2Int tilePos = new Vector2Int(_lastPlayerTile.x + x, _lastPlayerTile.y + y);
+                Vector2Int tilePos = new Vector2Int(
+                    _lastPlayerTile.x + x,
+                    _lastPlayerTile.y + y
+                );
 
-                // если тайл уже есть в словаре, мы просто пропускаем этот шаг
-                if (_activeTiles.ContainsKey(tilePos)) continue;
+                if (_activeTiles.ContainsKey(tilePos))
+                    continue;
 
-                // Берем объект из пула
                 GameObject tile = GetFromPool();
-                if (tile == null) continue;
 
-                // Ставим позицию
+                if (tile == null)
+                    continue;
+
+                // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј РїРѕР·РёС†РёСЋ
                 tile.transform.position = new Vector3(
                     tilePos.x * tileSize,
                     tilePos.y * tileSize,
                     0f
                 );
 
-                // Настраиваем спрайт
+                // РќР°СЃС‚СЂР°РёРІР°РµРј СЃРїСЂР°Р№С‚
                 SpriteRenderer sr = tile.GetComponent<SpriteRenderer>();
+
                 if (sr != null)
                 {
                     sr.sprite = GetSpriteForTile(tilePos);
                     sr.sortingOrder = -100;
                 }
 
-                // Включаем и добавляем в словарь
                 tile.SetActive(true);
+
                 _activeTiles.Add(tilePos, tile);
 
-                //вызывается событие для спавнера
+                // РЎРѕРѕР±С‰Р°РµРј РіРµРЅРµСЂР°С‚РѕСЂСѓ РґРµРєРѕСЂР°С†РёР№ Рѕ РїРѕСЏРІР»РµРЅРёРё С‚Р°Р№Р»Р°
                 OnTileLoaded?.Invoke(tilePos);
             }
         }
     }
 
-    //Берёт свободный объект из пула. Если пул пуст — создаёт новый
+    // Р‘РµСЂС‘С‚ СЃРІРѕР±РѕРґРЅС‹Р№ РѕР±СЉРµРєС‚ РёР· РїСѓР»Р°
     private GameObject GetFromPool()
     {
         if (_pool.Count > 0)
         {
             GameObject obj = _pool[0];
             _pool.RemoveAt(0);
+
             return obj;
         }
 
-        // Крайний случай: пул кончился. Создаём новый
-        Debug.LogWarning("[TerrainChunkManager] Пул пуст! Создаю новый объект. Увеличь poolSize.");
+        // Р•СЃР»Рё РїСѓР» Р·Р°РєРѕРЅС‡РёР»СЃСЏ вЂ” СЃРѕР·РґР°С‘Рј РЅРѕРІС‹Р№
+        Debug.LogWarning("[TerrainChunkManager] РџСѓР» РїСѓСЃС‚! РЎРѕР·РґР°СЋ РЅРѕРІС‹Р№ РѕР±СЉРµРєС‚.");
+
         GameObject newObj = Instantiate(tilePrefab, transform);
         newObj.SetActive(false);
+
         return newObj;
     }
 
-    //Выбор спрайта для тайла (детерминированно или случайно)
+    // Р’С‹Р±РѕСЂ СЃРїСЂР°Р№С‚Р° РґР»СЏ С‚Р°Р№Р»Р°
     private Sprite GetSpriteForTile(Vector2Int pos)
     {
         if (availableSprites == null || availableSprites.Length == 0)
             return null;
 
         int index;
+
         if (useRandomSprites)
         {
-            // Детерминированный псевдослучайный выбор по координатам
-            // Одинаковые координаты всегда дают одинаковый спрайт
+            // Р”РµС‚РµСЂРјРёРЅРёСЂРѕРІР°РЅРЅС‹Р№ РїСЃРµРІРґРѕСЃР»СѓС‡Р°Р№РЅС‹Р№ РІС‹Р±РѕСЂ
             unchecked
             {
                 int hash = pos.x * 73856093 ^ pos.y * 19349663 ^ worldSeed;
@@ -181,11 +203,12 @@ public class TerrainChunkManager : MonoBehaviour
         }
         else
         {
-            // Через шум Перлина — для органичных паттернов (трава/камни/вода)
+            // Р“РµРЅРµСЂР°С†РёСЏ С‡РµСЂРµР· С€СѓРј РџРµСЂР»РёРЅР°
             float noise = Mathf.PerlinNoise(
                 (pos.x + worldSeed) * noiseScale,
                 (pos.y + worldSeed) * noiseScale
             );
+
             index = Mathf.Clamp(
                 Mathf.FloorToInt(noise * availableSprites.Length),
                 0,

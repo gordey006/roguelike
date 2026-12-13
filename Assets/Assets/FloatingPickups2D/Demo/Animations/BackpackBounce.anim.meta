@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8ed3df93bcd8e7d42938ac0af1eaa523
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Demo/Animations/BackpackBounce.anim
+  uploadId: 841724

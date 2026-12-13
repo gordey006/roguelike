@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 893e050bc8a80994097d9ebf7294d1e4
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Prefabs/Pickup_BobGentle.prefab
+  uploadId: 841724

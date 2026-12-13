@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0b3cbedb45ef2ff459c911fc8882add5
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 353150
+  packageName: Timbeaux's 2D Floating Pickups
+  packageVersion: 1.0.0
+  assetPath: Assets/FloatingPickups2D/Scenes/FloatingPickupsDemoScene.unity
+  uploadId: 841724

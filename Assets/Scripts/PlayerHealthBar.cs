@@ -10,7 +10,7 @@ public class PlayerHealthBar : MonoBehaviour
     {
         if (playerHealth == null || fillImage == null) return;
 
-        // Вычисляем процент здоровья от максимального
+        // Р’С‹С‡РёСЃР»СЏРµРј РїСЂРѕС†РµРЅС‚ Р·РґРѕСЂРѕРІСЊСЏ РѕС‚ РјР°РєСЃРёРјР°Р»СЊРЅРѕРіРѕ
         float healthPercent = (float)playerHealth.currentHealth / playerHealth.maxHealth;
         fillImage.fillAmount = healthPercent;
     }
