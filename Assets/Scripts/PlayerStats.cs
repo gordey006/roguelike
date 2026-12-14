@@ -17,6 +17,9 @@ public class PlayerStats : MonoBehaviour
     [Header("Меню улучшений")]
     public UpgradeManager upgradeManager;
 
+    [Header("Множитель опыта")]
+    public float experienceMultiplier = 1f;
+
     void Start()
     {
         UpdateExpBar();
@@ -24,6 +27,7 @@ public class PlayerStats : MonoBehaviour
 
     public void AddExperience(float amount)
     {
+        amount *= experienceMultiplier;
         currentExp += amount;
 
         // Проверка на повышение уровня
@@ -66,5 +70,16 @@ public class PlayerStats : MonoBehaviour
         pickupRadius += amount;
 
         Debug.Log("Радиус подбора увеличен! Теперь: " + pickupRadius);
+    }  
+
+    // Увеличение получаемого опыта
+    public void UpgradeExperienceGain(float amount)
+    {
+        experienceMultiplier += amount;
+
+        Debug.Log(
+            "Множитель опыта увеличен: "
+            + experienceMultiplier
+        );
     }
 }   

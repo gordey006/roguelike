@@ -6,45 +6,89 @@ public class EnemySpawner : MonoBehaviour
     public Transform playerTransform;
     public GameObject enemyPrefab;
 
-    [Header("Настройки спавна")]
-    [Tooltip("Как часто спавнить врага (в секундах)")]
+    [Header("Начальные настройки")]
     public float spawnInterval = 2f;
-
-    [Tooltip("Радиус спавна вокруг игрока (в юнитах)")]
     public float spawnRadius = 8f;
-
-    [Tooltip("Начальная задержка перед первым спавном")]
     public float startDelay = 1f;
 
+    [Header("Рост сложности")]
+    [Tooltip("Через сколько секунд увеличивать сложность")]
+    public float difficultyStepTime = 60f;
+
+    [Tooltip("На сколько уменьшать интервал спавна")]
+    public float intervalDecrease = 0.2f;
+
+    [Tooltip("Минимальный интервал между появлениями")]
+    public float minSpawnInterval = 0.8f;
+
+    [Tooltip("Начальный максимум мобов")]
+    public int startMaxEnemies = 15;
+
+    [Tooltip("На сколько увеличивать лимит мобов")]
+    public int enemiesIncreasePerStep = 10;
+
+    [Tooltip("Максимальное количество мобов")]
+    public int absoluteMaxEnemies = 75;
+
     private float _nextSpawnTime;
+    private float _gameStartTime;
+
+    private int _currentMaxEnemies;
 
     void Start()
     {
-        // Первый спавн произойдет через startDelay секунд
+        _gameStartTime = Time.time;
         _nextSpawnTime = Time.time + startDelay;
+
+        _currentMaxEnemies = startMaxEnemies;
     }
 
     void Update()
     {
-        // Если наступило время спавна
+        UpdateDifficulty();
+
         if (Time.time >= _nextSpawnTime)
         {
             SpawnEnemy();
-            // Ставим следующее время спавна
+
             _nextSpawnTime = Time.time + spawnInterval;
         }
     }
 
+    void UpdateDifficulty()
+    {
+        float elapsedTime = Time.time - _gameStartTime;
+
+        int difficultyLevel = Mathf.FloorToInt(
+            elapsedTime / difficultyStepTime
+        );
+
+        spawnInterval = Mathf.Max(
+            minSpawnInterval,
+            2f - difficultyLevel * intervalDecrease
+        );
+
+        _currentMaxEnemies = Mathf.Min(
+            absoluteMaxEnemies,
+            startMaxEnemies + difficultyLevel * enemiesIncreasePerStep
+        );
+    }
+
     void SpawnEnemy()
     {
-        if (playerTransform == null || enemyPrefab == null) return;
+        if (playerTransform == null || enemyPrefab == null)
+            return;
 
-        // Выбираем случайный угол по кругу
+        // Проверяем количество существующих мобов
+        int currentEnemies = GameObject.FindGameObjectsWithTag("Enemy").Length;
+
+        if (currentEnemies >= _currentMaxEnemies)
+            return;
+
+        // Случайная позиция вокруг игрока
         float angle = Random.Range(0f, 360f);
-        // Переводим угол в радианы
         float rad = angle * Mathf.Deg2Rad;
 
-        // Вычисляем позицию на окружности вокруг игрока
         Vector3 spawnPos = new Vector3(
             playerTransform.position.x + Mathf.Cos(rad) * spawnRadius,
             playerTransform.position.y + Mathf.Sin(rad) * spawnRadius,
@@ -54,13 +98,15 @@ public class EnemySpawner : MonoBehaviour
         Instantiate(enemyPrefab, spawnPos, Quaternion.identity);
     }
 
-    // Рисует круг радиуса спавна в редакторе, чтобы ты видел, где они появляются
     private void OnDrawGizmosSelected()
     {
         if (playerTransform != null)
         {
             Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(playerTransform.position, spawnRadius);
+            Gizmos.DrawWireSphere(
+                playerTransform.position,
+                spawnRadius
+            );
         }
     }
 }

@@ -9,7 +9,7 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - Enemy
+  - enemy
   - Water
   - UI
   - 
@@ -41,15 +41,6 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
-    locked: 0
-  - name: 'Characters '
-    uniqueID: 1109458469
-    locked: 0
-  - name: Enemy
-    uniqueID: 3303679717
-    locked: 0
-  - name: 'Background '
-    uniqueID: 1955802043
     locked: 0
   m_RenderingLayers:
   - Default

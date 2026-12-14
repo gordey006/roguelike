@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7954179803014398649}
   - component: {fileID: 847357856724400677}
   - component: {fileID: 6253611213579378030}
-  m_Layer: 5
+  m_Layer: 3
   m_Name: Image
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 4850508909267859873}
   - component: {fileID: 7524206268073247410}
   - component: {fileID: 2420649604547666015}
-  m_Layer: 5
+  m_Layer: 3
   m_Name: Image
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -281,7 +281,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1109458469
-  m_SortingLayer: 1
+  m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2648262843594524080, guid: cf8e198c5a067f1468ed52479f231a18, type: 3}
@@ -350,11 +350,11 @@ MonoBehaviour:
   baseHealth: 2
   baseDamage: 2
   baseSpeed: 2
-  healthGrowthPerMinute: 6
+  healthGrowthPerMinute: 9
   damageGrowthPerMinute: 5
   speedGrowthPerMinute: 0.2
   maxSpeedCap: 4
-  expOrbPrefab: {fileID: 2915206381127634913, guid: e87acef4e3f545148a0de196b0da0d64, type: 3}
+  expOrbPrefab: {fileID: 52465470256319589, guid: cc7a4e4e43d0fa743acb1dfea22a34c5, type: 3}
   heartPrefab: {fileID: 2238264569507553079, guid: bc0af6102c78b0f49865ddf1be3ba033, type: 3}
   heartDropChance: 0.05
   deathSound: {fileID: 8300000, guid: ee725a8eac264304c9bd6b81e17d530d, type: 3}
@@ -393,7 +393,7 @@ GameObject:
   - component: {fileID: 6183730660275902094}
   - component: {fileID: 6081045656409751941}
   - component: {fileID: 1481747515361479381}
-  m_Layer: 5
+  m_Layer: 3
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}

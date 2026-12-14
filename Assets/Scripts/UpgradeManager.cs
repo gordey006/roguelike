@@ -5,27 +5,32 @@ using System.Collections.Generic;
 
 public class UpgradeManager : MonoBehaviour
 {
-    [Header("Панель улучшений")]
+    [Header("РџР°РЅРµР»СЊ СѓР»СѓС‡С€РµРЅРёР№")]
     public GameObject upgradePanel;
 
-    [Header("Три кнопки выбора")]
+    [Header("РўСЂРё РєРЅРѕРїРєРё РІС‹Р±РѕСЂР°")]
     public Button[] upgradeButtons = new Button[3];
 
-    [Header("Ссылки на игрока")]
+    [Header("РЎСЃС‹Р»РєРё РЅР° РёРіСЂРѕРєР°")]
     private AutoShooter _shooter;
     private PlayerHealth _health;
     private Player _player;
     private PlayerStats _stats;
+    private UpgradeParticles _upgradeParticles;
 
-    [Header("Сила улучшений")]
+    [Header("РЎРёР»Р° СѓР»СѓС‡С€РµРЅРёР№")]
     public int damageIncrease = 5;
     public float fireRateIncrease = 0.05f;
     public int healthIncrease = 20;
     public float speedIncrease = 0.5f;
     public float pickupRadiusIncrease = 0.5f;
     public float regenerationIncrease = 1f;
+    public int multishotIncrease = 1;
+    public int piercingIncrease = 1;
+    public int vampirismIncrease = 1;
+    public float experienceIncrease = 0.2f;
 
-    [Header("Максимальный уровень улучшений")]
+    [Header("РњР°РєСЃРёРјР°Р»СЊРЅС‹Р№ СѓСЂРѕРІРµРЅСЊ")]
     public int maxUpgradeLevel = 5;
 
     private enum UpgradeType
@@ -35,7 +40,11 @@ public class UpgradeManager : MonoBehaviour
         Health,
         Speed,
         PickupRadius,
-        Regeneration
+        Regeneration,
+        Multishot,
+        Piercing,
+        Vampirism,
+        Experience
     }
 
     private Dictionary<UpgradeType, int> upgradeLevels =
@@ -46,7 +55,6 @@ public class UpgradeManager : MonoBehaviour
 
     private void Start()
     {
-        // Находим игрока
         GameObject playerObject =
             GameObject.FindGameObjectWithTag("Player");
 
@@ -56,44 +64,56 @@ public class UpgradeManager : MonoBehaviour
             _health = playerObject.GetComponent<PlayerHealth>();
             _player = playerObject.GetComponent<Player>();
             _stats = playerObject.GetComponent<PlayerStats>();
+
+            // РќР°С…РѕРґРёРј СЃРёСЃС‚РµРјСѓ С‡Р°СЃС‚РёС† РЅР° РёРіСЂРѕРєРµ РёР»Рё РµРіРѕ РґРѕС‡РµСЂРЅРёС… РѕР±СЉРµРєС‚Р°С…
+            _upgradeParticles =
+                playerObject.GetComponentInChildren<UpgradeParticles>(true);
+
+            if (_upgradeParticles == null)
+            {
+                Debug.LogError(
+                    "РќРµ РЅР°Р№РґРµРЅ UpgradeParticles РЅР° РёРіСЂРѕРєРµ РёР»Рё РµРіРѕ РґРѕС‡РµСЂРЅРёС… РѕР±СЉРµРєС‚Р°С…!"
+                );
+            }
+        }
+        else
+        {
+            Debug.LogError("РќРµ РЅР°Р№РґРµРЅ РѕР±СЉРµРєС‚ Player!");
         }
 
-        // Инициализируем уровни улучшений
-        foreach (UpgradeType type in System.Enum.GetValues(typeof(UpgradeType)))
+        foreach (UpgradeType type in
+                 System.Enum.GetValues(typeof(UpgradeType)))
         {
             upgradeLevels[type] = 0;
         }
 
-        // Скрываем меню
         if (upgradePanel != null)
             upgradePanel.SetActive(false);
-
-        // Проверяем кнопки
-        if (upgradeButtons == null || upgradeButtons.Length != 3)
-        {
-            Debug.LogError("Нужно назначить ровно 3 кнопки улучшений!");
-        }
     }
 
-    // Вызывается при повышении уровня
     public void OpenMenu()
     {
-        if (upgradePanel == null) return;
+        Debug.Log("РћРўРљР Р«РўРР• РњР•РќР® РЈР›РЈР§РЁР•РќРР™");
+
+        if (upgradePanel == null)
+        {
+            Debug.LogError("РќРµ РЅР°Р·РЅР°С‡РµРЅР° РїР°РЅРµР»СЊ СѓР»СѓС‡С€РµРЅРёР№!");
+            return;
+        }
 
         upgradePanel.SetActive(true);
-
         Time.timeScale = 0f;
 
         GenerateUpgrades();
     }
 
-    // Генерация трех случайных улучшений
     private void GenerateUpgrades()
     {
         List<UpgradeType> availableUpgrades =
             new List<UpgradeType>();
 
-        foreach (UpgradeType type in System.Enum.GetValues(typeof(UpgradeType)))
+        foreach (UpgradeType type in
+                 System.Enum.GetValues(typeof(UpgradeType)))
         {
             if (upgradeLevels[type] < maxUpgradeLevel)
             {
@@ -101,22 +121,21 @@ public class UpgradeManager : MonoBehaviour
             }
         }
 
-        // Если доступных улучшений меньше трех
         if (availableUpgrades.Count == 0)
         {
             CloseMenu();
             return;
         }
 
-        // Перемешиваем список
+        // РџРµСЂРµРјРµС€РёРІР°РЅРёРµ СЃРїРёСЃРєР°
         for (int i = 0; i < availableUpgrades.Count; i++)
         {
-            int randomIndex = Random.Range(i, availableUpgrades.Count);
+            int randomIndex =
+                Random.Range(i, availableUpgrades.Count);
 
             UpgradeType temp = availableUpgrades[i];
 
             availableUpgrades[i] = availableUpgrades[randomIndex];
-
             availableUpgrades[randomIndex] = temp;
         }
 
@@ -129,12 +148,18 @@ public class UpgradeManager : MonoBehaviour
             currentUpgrades.Add(availableUpgrades[i]);
         }
 
-        // Настраиваем кнопки
+        // Р—Р°РїРѕР»РЅСЏРµРј РєР°СЂС‚РѕС‡РєРё
         for (int i = 0; i < upgradeButtons.Length; i++)
         {
             Button button = upgradeButtons[i];
 
-            if (button == null) continue;
+            Debug.Log("РћР±СЂР°Р±РѕС‚РєР° РєРЅРѕРїРєРё " + i);
+
+            if (button == null)
+            {
+                Debug.LogError("РљРЅРѕРїРєР° " + i + " РЅРµ РЅР°Р·РЅР°С‡РµРЅР°!");
+                continue;
+            }
 
             button.onClick.RemoveAllListeners();
 
@@ -144,14 +169,18 @@ public class UpgradeManager : MonoBehaviour
 
                 button.gameObject.SetActive(true);
 
-                TMP_Text text = button.GetComponentInChildren<TMP_Text>();
+                TMP_Text text =
+                    button.GetComponentInChildren<TMP_Text>();
 
                 if (text != null)
-                {
                     text.text = GetUpgradeDescription(type);
-                }
 
-                button.onClick.AddListener(() => ChooseUpgrade(type));
+                button.onClick.AddListener(() =>
+                {
+                    Debug.Log("РќРђР–РђРўРђ РљРќРћРџРљРђ РЈР›РЈР§РЁР•РќРРЇ: " + type);
+
+                    ChooseUpgrade(type);
+                });
             }
             else
             {
@@ -160,7 +189,6 @@ public class UpgradeManager : MonoBehaviour
         }
     }
 
-    // Названия и описания улучшений
     private string GetUpgradeDescription(UpgradeType type)
     {
         int nextLevel = upgradeLevels[type] + 1;
@@ -168,34 +196,50 @@ public class UpgradeManager : MonoBehaviour
         switch (type)
         {
             case UpgradeType.Damage:
-                return "УРОН\n+" + damageIncrease +
-                       "\nУровень " + nextLevel;
+                return "РЈР РћРќ\n+" + damageIncrease +
+                       "\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
 
             case UpgradeType.FireRate:
-                return "СКОРОСТРЕЛЬНОСТЬ\n+" +
-                       fireRateIncrease + "\nУровень " + nextLevel;
+                return "РЎРљРћР РћРЎРўР Р•Р›Р¬РќРћРЎРўР¬\n-" +
+                       fireRateIncrease + " СЃРµРє.\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
 
             case UpgradeType.Health:
-                return "ЗДОРОВЬЕ\n+" + healthIncrease +
-                       " HP\nУровень " + nextLevel;
+                return "Р—Р”РћР РћР’Р¬Р•\n+" + healthIncrease +
+                       " HP\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
 
             case UpgradeType.Speed:
-                return "СКОРОСТЬ\n+" + speedIncrease +
-                       "\nУровень " + nextLevel;
+                return "РЎРљРћР РћРЎРўР¬ РџР•Р Р•Р”Р’РР–Р•РќРРЇ\n+" + speedIncrease +
+                       "\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
 
             case UpgradeType.PickupRadius:
-                return "МАГНИТ ОПЫТА\n+" + pickupRadiusIncrease +
-                       " к радиусу\nУровень " + nextLevel;
+                return "Р РђР”РРЈРЎ РџРћР”Р‘РћР Рђ РћРџР«РўРђ\n+" + pickupRadiusIncrease +
+                       "\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
 
             case UpgradeType.Regeneration:
-                return "РЕГЕНЕРАЦИЯ\n+" + regenerationIncrease +
-                       " HP/сек.\nУровень " + nextLevel;
+                return "Р Р•Р“Р•РќР•Р РђР¦РРЇ\n+" + regenerationIncrease +
+                       " HP/СЃРµРє.\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
+
+            case UpgradeType.Multishot:
+                return "РњРЈР›Р¬РўРР’Р«РЎРўР Р•Р›\n+" + multishotIncrease +
+                       " РїСѓР»СЏ\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
+
+            case UpgradeType.Piercing:
+                return "РџР РћР‘РР’РђРќРР•\n+" + piercingIncrease +
+                       " РІСЂР°Рі\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
+
+            case UpgradeType.Vampirism:
+                return "Р’РђРњРџРР РР—Рњ\n+" + vampirismIncrease +
+                       " HP Р·Р° СѓР±РёР№СЃС‚РІРѕ\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
+
+            case UpgradeType.Experience:
+                return "РЈР’Р•Р›РР§Р•РќРР• РћРџР«РўРђ\n+" +
+                       (experienceIncrease * 100f) +
+                       "% РѕРїС‹С‚Р°\nРЈСЂРѕРІРµРЅСЊ " + nextLevel;
         }
 
         return "";
     }
 
-    // Выбор улучшения
     private void ChooseUpgrade(UpgradeType type)
     {
         if (upgradeLevels[type] >= maxUpgradeLevel)
@@ -232,17 +276,45 @@ public class UpgradeManager : MonoBehaviour
                 if (_health != null)
                     _health.UpgradeRegeneration(regenerationIncrease);
                 break;
+
+            case UpgradeType.Multishot:
+                if (_shooter != null)
+                    _shooter.UpgradeMultishot(multishotIncrease);
+                break;
+
+            case UpgradeType.Piercing:
+                if (_shooter != null)
+                    _shooter.UpgradePiercing(piercingIncrease);
+                break;
+
+            case UpgradeType.Vampirism:
+                if (_shooter != null)
+                    _shooter.UpgradeVampirism(vampirismIncrease);
+                break;
+
+            case UpgradeType.Experience:
+                if (_stats != null)
+                    _stats.UpgradeExperienceGain(experienceIncrease);
+                break;
         }
 
         upgradeLevels[type]++;
 
-        Debug.Log("Выбрано улучшение: " + type +
-                  ". Уровень: " + upgradeLevels[type]);
+        Debug.Log(
+            "РЈР»СѓС‡С€РµРЅРёРµ: " + type +
+            ". РЈСЂРѕРІРµРЅСЊ: " + upgradeLevels[type]
+        );
+
+        // Р—Р°РїСѓСЃРєР°РµРј СЌС„С„РµРєС‚ С‡Р°СЃС‚РёС†
+        if (_upgradeParticles != null)
+        {
+            _upgradeParticles.PlayEffect();
+            Debug.Log("Р­С„С„РµРєС‚ С‡Р°СЃС‚РёС† Р·Р°РїСѓС‰РµРЅ!");
+        }
 
         CloseMenu();
     }
 
-    // Закрытие меню
     private void CloseMenu()
     {
         if (upgradePanel != null)

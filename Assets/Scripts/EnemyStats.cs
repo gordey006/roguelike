@@ -31,7 +31,6 @@ public class EnemyStats : MonoBehaviour
     [Header("Звуки")]
     public AudioClip deathSound;
 
-
     void Start()
     {
         _ai = GetComponent<EnemyAI>();
@@ -54,9 +53,13 @@ public class EnemyStats : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        if (_isDead) return;
+
         CurrentHealth -= amount;
+
         if (CurrentHealth <= 0)
         {
+            CurrentHealth = 0;
             Die();
         }
     }

@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
 
 public class AutoShooter : MonoBehaviour
 {
@@ -7,125 +9,207 @@ public class AutoShooter : MonoBehaviour
     private AudioSource _audioSource;
 
     [Header("Настройки стрельбы")]
-    [Tooltip("Интервал между выстрелами в секундах")]
     public float fireRate = 0.5f;
-
-    [Tooltip("Скорость полёта пули")]
     public float bulletSpeed = 15f;
-
-    [Tooltip("Урон пули")]
     public int damage = 1;
+    public float detectionRadius = 10f;
 
-    [Tooltip("Радиус, в котором оружие ищет врагов")]
-    public float detectionRadius = 5f;
+    [Header("Мультивыстрел")]
+    public int additionalBullets = 0;
+    public float intervalBetweenBurstShots = 0.15f;
+
+    [Header("Пробивание")]
+    public int piercingBonus = 0;
+
+    [Header("Вампиризм")]
+    public int vampirismHealPerKill = 0;
 
     [Header("Ссылки")]
-    [Tooltip("Префаб пули")]
     public GameObject bulletPrefab;
-
-    [Tooltip("Точка спавна пули (дуло). Если пусто — спавн будет из центра игрока.")]
     public Transform firePoint;
-
-    [Tooltip("Слой, на котором находятся враги (настрой в инспекторе!)")]
     public LayerMask enemyLayer;
 
     private float _nextFireTime = 0f;
+    private bool _isBursting = false;
 
-    void Start()
+    private PlayerHealth _playerHealth;
+
+    private void Start()
     {
         _audioSource = GetComponent<AudioSource>();
-        if (_audioSource == null) _audioSource = gameObject.AddComponent<AudioSource>();
+
+        if (_audioSource == null)
+            _audioSource = gameObject.AddComponent<AudioSource>();
+
+        _playerHealth = GetComponent<PlayerHealth>();
     }
 
-    void Update()
+    private void Update()
     {
-        // Если пришло время стрелять
-        if (Time.time >= _nextFireTime)
-        {
-            Transform target = FindClosestEnemy();
+        if (_isBursting || Time.time < _nextFireTime)
+            return;
 
-            // Если враг найден — стреляем
-            if (target != null)
-            {
-                Shoot(target);
-                _nextFireTime = Time.time + fireRate;
-            }
-        }
+        Transform target = FindClosestEnemy();
+
+        if (target != null)
+            StartCoroutine(ShootBurst());
     }
 
-    // Ищет ближайшего врага в радиусе
+    // Поиск ближайшего врага
     private Transform FindClosestEnemy()
     {
-        // Находим всех врагов на указанном слое в радиусе
-        Collider2D[] enemies = Physics2D.OverlapCircleAll(transform.position, detectionRadius, enemyLayer);
+        Collider2D[] enemies = Physics2D.OverlapCircleAll(
+            transform.position,
+            detectionRadius,
+            enemyLayer
+        );
 
         Transform closestEnemy = null;
         float minDistance = Mathf.Infinity;
-        Vector2 currentPos = transform.position;
 
-        foreach (Collider2D enemy in enemies)
+        HashSet<EnemyStats> checkedEnemies = new HashSet<EnemyStats>();
+
+        foreach (Collider2D enemyCollider in enemies)
         {
-            float distance = Vector2.Distance(currentPos, enemy.transform.position);
+            EnemyStats enemyStats =
+                enemyCollider.GetComponentInParent<EnemyStats>();
+
+            if (enemyStats == null || !checkedEnemies.Add(enemyStats))
+                continue;
+
+            if (enemyStats.CurrentHealth <= 0)
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                enemyStats.transform.position
+            );
+
             if (distance < minDistance)
             {
                 minDistance = distance;
-                closestEnemy = enemy.transform;
+                closestEnemy = enemyStats.transform;
             }
         }
 
         return closestEnemy;
     }
 
-    // Стреляет в сторону цели
-    private void Shoot(Transform target)
+    // Последовательная очередь выстрелов
+    private IEnumerator ShootBurst()
     {
-        if (bulletPrefab == null) return;
+        _isBursting = true;
 
-        // Определяем точку спавна
-        Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
+        int bulletCount = 1 + additionalBullets;
 
-        // Вычисляем направление на врага
-        Vector2 direction = (target.position - spawnPos).normalized;
-
-        // Вычисляем угол поворота для пули
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-        // Создаём пулю
-        GameObject bullet = Instantiate(bulletPrefab, spawnPos, Quaternion.Euler(0, 0, angle));
-        if (shootSound != null) _audioSource.PlayOneShot(shootSound);
-
-        // Задаём скорость пуле
-        Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
-        if (rb != null)
+        for (int i = 0; i < bulletCount; i++)
         {
-            rb.linearVelocity = direction * bulletSpeed;
+            Transform target = FindClosestEnemy();
+
+            if (target == null)
+                break;
+
+            ShootSingleBullet(target);
+
+            if (i < bulletCount - 1)
+            {
+                yield return new WaitForSeconds(
+                    Mathf.Max(0.01f, intervalBetweenBurstShots)
+                );
+            }
         }
 
-        //Передаём урон пуле
-        Bullet bulletScript = bullet.GetComponent<Bullet>();
-        if (bulletScript != null) bulletScript.SetDamage(damage);
+        _isBursting = false;
+        _nextFireTime = Time.time + Mathf.Max(0.05f, fireRate);
+    }
 
-        // Если пуля должна уничтожаться сама через время (чтобы не засорять память)
+    // Создание одной пули
+    private void ShootSingleBullet(Transform target)
+    {
+        if (bulletPrefab == null || target == null)
+            return;
+
+        Vector3 spawnPosition = firePoint != null
+            ? firePoint.position
+            : transform.position;
+
+        Vector2 direction = (
+            (Vector2)target.position -
+            (Vector2)spawnPosition
+        ).normalized;
+
+        float angle = Mathf.Atan2(
+            direction.y,
+            direction.x
+        ) * Mathf.Rad2Deg;
+
+        GameObject bullet = Instantiate(
+            bulletPrefab,
+            spawnPosition,
+            Quaternion.Euler(0, 0, angle)
+        );
+
+        Bullet bulletScript = bullet.GetComponent<Bullet>();
+
+        if (bulletScript != null)
+        {
+            bulletScript.SetDamage(damage);
+            bulletScript.SetPiercing(piercingBonus);
+            bulletScript.SetVampirism(
+                _playerHealth,
+                vampirismHealPerKill
+            );
+        }
+
+        Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
+
+        if (rb != null)
+            rb.linearVelocity = direction * bulletSpeed;
+
+        if (shootSound != null && _audioSource != null)
+            _audioSource.PlayOneShot(shootSound);
+
         Destroy(bullet, 3f);
     }
 
-    // Рисует круг радиуса поиска в редакторе, чтобы его было видно
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
     }
-    // Метод для увеличения урона
+
+    // Улучшение урона
     public void UpgradeDamage(float amount)
     {
         damage += Mathf.RoundToInt(amount);
-        Debug.Log("Урон увеличен! Теперь: " + damage);
+        Debug.Log("Урон увеличен: " + damage);
     }
 
-    // Метод для увеличения скорострельности (уменьшаем fireRate)
+    // Улучшение скорострельности
     public void UpgradeFireRate(float amount)
     {
-        fireRate -= amount; 
+        fireRate = Mathf.Max(0.05f, fireRate - amount);
+        Debug.Log("Скорострельность: " + fireRate);
+    }
 
+    // Мультивыстрел
+    public void UpgradeMultishot(int amount)
+    {
+        additionalBullets += amount;
+        Debug.Log("Дополнительных пуль: " + additionalBullets);
+    }
+
+    // Пробивание
+    public void UpgradePiercing(int amount)
+    {
+        piercingBonus += amount;
+        Debug.Log("Пробивание: " + piercingBonus);
+    }
+
+    // Вампиризм
+    public void UpgradeVampirism(int amount)
+    {
+        vampirismHealPerKill += amount;
+        Debug.Log("Вампиризм: " + vampirismHealPerKill);
     }
 }

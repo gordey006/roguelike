@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2915206381127634913
+--- !u!1 &52465470256319589
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,41 +8,41 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4098035319594165024}
-  - component: {fileID: 2465580864822996123}
-  - component: {fileID: 9039817398927797674}
-  - component: {fileID: -8462658928940617072}
-  - component: {fileID: -9037941425986887295}
+  - component: {fileID: 8171328612899090501}
+  - component: {fileID: 2383672918032275584}
+  - component: {fileID: 435937468387581325}
+  - component: {fileID: 6780402916773747612}
+  - component: {fileID: 4082513121563592864}
   m_Layer: 0
-  m_Name: ExpOrb
+  m_Name: ExpOrb 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4098035319594165024
+--- !u!4 &8171328612899090501
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2915206381127634913}
+  m_GameObject: {fileID: 52465470256319589}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1681.137, y: 464.71872, z: 0}
-  m_LocalScale: {x: 0.02, y: 0.02, z: 0.02}
+  m_LocalPosition: {x: 0.57126534, y: -0.6667761, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &2465580864822996123
+--- !u!212 &2383672918032275584
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2915206381127634913}
+  m_GameObject: {fileID: 52465470256319589}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -84,8 +84,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4792365726482293758, guid: 1f08747d15f00d0439b5b99d0446809a, type: 3}
-  m_Color: {r: 0.20000002, g: 0.43921572, b: 0.7725491, a: 1}
+  m_Sprite: {fileID: 4130640169021434097, guid: 5e9c8b5831da012478e3cf0e6e3104bd, type: 3}
+  m_Color: {r: 0.14117648, g: 0.35686275, b: 0.74509805, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -95,13 +95,13 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!58 &9039817398927797674
+--- !u!58 &435937468387581325
 CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2915206381127634913}
+  m_GameObject: {fileID: 52465470256319589}
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
@@ -129,16 +129,16 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 3.685
---- !u!50 &-8462658928940617072
+  m_Offset: {x: -0.00028672814, y: 0}
+  m_Radius: 0.07180056
+--- !u!50 &6780402916773747612
 Rigidbody2D:
   serializedVersion: 5
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2915206381127634913}
+  m_GameObject: {fileID: 52465470256319589}
   m_BodyType: 0
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
@@ -158,13 +158,13 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!114 &-9037941425986887295
+--- !u!114 &4082513121563592864
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2915206381127634913}
+  m_GameObject: {fileID: 52465470256319589}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 87e2eb046fe236a42b7d22e97e036947, type: 3}

@@ -27,10 +27,11 @@ public class Player : MonoBehaviour
 
     void Move()
     {
-        float hor = Input.GetAxis("Debug Horizontal");
-        float ver = Input.GetAxis("Debug Vertical");
+        float hor = Input.GetAxisRaw("Horizontal");
+        float ver = Input.GetAxisRaw("Vertical");
 
-        _rigidbody2D.linearVelocity = new Vector2(hor, ver).normalized * speed;
+        _rigidbody2D.linearVelocity =
+            new Vector2(hor, ver).normalized * speed;
     }
 
     void Animation()
